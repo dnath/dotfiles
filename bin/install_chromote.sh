@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Set up a headless Chrome Remote Desktop ("chromote") host with an Xfce
-# desktop on a fresh Ubuntu machine, such as a new EC2 instance.
+# desktop on a fresh Ubuntu install: a cloud VM or a physical machine.
 # See doc/headless_chromote_setup.md for the manual steps this automates.
 #
 # Usage:
@@ -219,8 +219,8 @@ check_prerequisites() {
 
     [[ $(uname -s) == Linux ]] || die 'Only Linux is supported.'
     if ((EUID == 0)); then
-        die 'Run this as the regular user that will own the desktop session' \
-            '(e.g. ubuntu), not as root. It uses sudo where needed.'
+        die 'Run this as the regular user that will own the desktop session,' \
+            'not as root. It uses sudo where needed.'
     fi
 
     local cmd
@@ -241,7 +241,7 @@ check_prerequisites() {
     arch=$(dpkg --print-architecture)
     if [[ $arch != amd64 ]]; then
         die "Chrome Remote Desktop only ships for amd64, but this machine is $arch." \
-            'On EC2, use an x86_64 instance type rather than Graviton (arm64).'
+            'Use an x86_64 machine; arm64 VMs and boards are not supported.'
     fi
 
     if ! sudo -n true 2>/dev/null; then
@@ -255,8 +255,9 @@ check_prerequisites() {
 }
 
 wait_for_boot() {
-    # A fresh EC2 instance runs cloud-init and unattended-upgrades on first
-    # boot, which hold the dpkg lock. apt_get also waits on the lock.
+    # Cloud images run cloud-init on first boot, and any fresh install may be
+    # running unattended-upgrades; both hold the dpkg lock. apt_get also
+    # waits on the lock, which covers machines without cloud-init.
     if command -v cloud-init >/dev/null; then
         step 'Waiting for cloud-init to finish first-boot setup'
         local status=0
@@ -282,7 +283,7 @@ install_base_packages() {
     step 'Checking that dl.google.com is reachable'
     if ! wget -q --spider --tries=2 --timeout=15 "$CRD_DEB_URL" </dev/null >>"$log_file" 2>&1; then
         die "Cannot reach $CRD_DEB_URL." \
-            'Check outbound HTTPS (TCP 443) in the security group and network ACL.'
+            'Check outbound HTTPS (TCP 443), including any firewall or cloud security group.'
     fi
 
     work_dir=$(mktemp -d)
@@ -409,7 +410,7 @@ print_summary() {
         printf '\nTo register this host, get a command from %s,\n' "$HEADLESS_URL"
         printf 'run it here, or re-run this script without --no-register.\n'
     fi
-    printf 'The instance needs outbound TCP 443 and TCP/UDP 3478; no inbound ports.\n'
+    printf 'This machine needs outbound TCP 443 and TCP/UDP 3478; no inbound ports.\n'
     printf 'Log: %s\n' "$log_file"
 }
 
