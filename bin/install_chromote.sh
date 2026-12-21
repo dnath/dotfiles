@@ -50,6 +50,7 @@ register=1
 log_file=$HOME/install_chromote.log
 verbose=0
 work_dir=
+sudo_keepalive_pid=
 current_step=
 
 # Logging
@@ -119,6 +120,10 @@ download() {
 }
 
 cleanup() {
+    if [[ -n $sudo_keepalive_pid ]]; then
+        pkill -P "$sudo_keepalive_pid" 2>/dev/null || true
+        kill "$sudo_keepalive_pid" 2>/dev/null || true
+    fi
     if [[ -n $work_dir ]]; then
         rm -rf -- "$work_dir"
     fi
@@ -247,6 +252,14 @@ check_prerequisites() {
     if ! sudo -n true 2>/dev/null; then
         log WARN 'sudo needs a password.'
         sudo -v || die 'sudo access is required.'
+        # Installs can outlast sudo's credential cache (15 minutes by
+        # default), so refresh it until the script exits.
+        # Detached from stdio so it can't hold the terminal or a pipe open.
+        while kill -0 "$$" 2>/dev/null; do
+            sudo -n true || true
+            sleep 60
+        done </dev/null >/dev/null 2>&1 &
+        sudo_keepalive_pid=$!
     fi
 
     if ((register)) && [[ -z $code || -z $pin ]] && ! have_tty; then
