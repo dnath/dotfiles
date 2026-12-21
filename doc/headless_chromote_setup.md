@@ -1,5 +1,24 @@
 # Headless Chrome Remote Desktop Setup
 
+## Scripted setup
+
+`bin/install_chromote.sh` automates every step below on a fresh Ubuntu
+machine, such as a new EC2 instance. Run it as the regular user (`ubuntu` on
+EC2), not root:
+
+```shell
+wget -qO install_chromote.sh https://raw.githubusercontent.com/dnath/dotfiles/master/bin/install_chromote.sh
+bash install_chromote.sh
+```
+
+It waits for cloud-init's first-boot apt run, installs Chrome Remote Desktop,
+Xfce and Chrome, then prompts for the authorization code from
+<https://remotedesktop.google.com/headless> and a PIN. Any failure stops the
+script and prints the tail of the log, `~/install_chromote.log` by default.
+The instance must be x86_64: there is no arm64 (Graviton) build. Run
+`bash install_chromote.sh --help` for options such as `--no-browser` and
+`--no-register`.
+
 ## Pre-requisites
 
 Update package lists and install `wget`:
