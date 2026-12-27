@@ -106,6 +106,7 @@
    or [bash](.bash/prompt.bash).
 2. [Convert JPEGs to HEIC on macOS](doc/to_heic.md).
 3. [Convert HEICs to JPEG on macOS](doc/heic2jpeg.md).
+4. [Set up machine-specific git config and commit signing](doc/git_guide.md#machine-specific-config).
 
 ## FAQs
 
