@@ -38,7 +38,7 @@
   default = simple
 
 [filter "strip-notebook-output"]
-  clean = "jupyter nbconvert --ClearOutputPreprocessor.enabled=True --to=notebook --stdin --stdout --log-level=ERROR"
+	clean = /usr/bin/jq -S --indent 1 '(.cells[] | select(.cell_type==\"code\")) |= (.outputs=[] | .execution_count=null | del(.metadata.collapsed, .metadata.scrolled))'
 [filter "nbstripout"]
 	clean = "python3 -m nbstripout"
 	smudge = cat
