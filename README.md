@@ -81,6 +81,8 @@
 2. Clone and install dotfiles:
 
     > __Optional__ : Setup [Github SSH keys](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/adding-a-new-ssh-key-to-your-github-account).
+    > You can also use 1Password to
+    > [create the SSH key pair](https://www.1password.dev/ssh/manage-keys/#generate-an-ssh-key).
 
     ```shell
     mkdir -p git
